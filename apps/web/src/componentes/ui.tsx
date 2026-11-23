@@ -1,5 +1,6 @@
 // Piezas de interfaz reutilizables: estados de carga/vacío/error, ventanas, confirmaciones y avisos.
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { INFO_ESTATUS, type Avatar as IdAvatar, type Estatus } from '@mesa/shared';
 import { mensajeDe } from '../api/cliente';
 import { menosMovimiento } from '../lib/movimiento';
@@ -186,7 +187,9 @@ export function Modal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
+  // Se dibuja directo en <body>: un ancestro con backdrop-filter, transform o filter (paneles de vidrio)
+  // haría que el fondo fijo quedara atrapado y recortado dentro de ese panel.
+  return createPortal(
     <div
       className={`overlay${saliendo ? ' saliendo' : ''}`}
       onMouseDown={(e) => {
@@ -211,7 +214,8 @@ export function Modal({
         <div className="modal-b">{children}</div>
         {pie && <div className="modal-f">{pie}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

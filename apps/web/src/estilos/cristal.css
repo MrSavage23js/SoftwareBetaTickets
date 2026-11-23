@@ -214,6 +214,9 @@
 /* ---------- reflejo bajo el puntero ---------- */
 [data-estilo='cristal'] :is(.panel, .tarjeta, .col, .panel-filtros, .side) { background: var(--reflejo), var(--vidrio); }
 [data-estilo='cristal'] :is(.modal, .notif-panel) { background: var(--reflejo), var(--vidrio-fuerte); }
+/* Las notificaciones viven dentro del menú lateral (también de vidrio): ahí el desenfoque no alcanza lo que hay
+   detrás del menú, así que el panel va casi opaco para que se lea sobre la lista de tickets. */
+[data-estilo='cristal'] .campana .notif-panel.notif-panel { background: var(--reflejo), color-mix(in srgb, var(--vidrio-fuerte) 8%, var(--bg)); }
 [data-estilo='cristal'] :is(.tk, .kc) { background: var(--reflejo-chico), var(--vidrio-tenue); }
 [data-estilo='cristal'] :is(.tk, .kc):hover { background: var(--reflejo-chico), var(--vidrio); }
 [data-estilo='cristal'] .tk.sel { background: var(--reflejo-chico), var(--sel); }
@@ -222,7 +225,8 @@
 [data-estilo='cristal'] .tabla td.acc .icon-btn { background: transparent; }
 
 /* ---------- canto de luz (borde degradado con máscara, encima del contenido y sin eventos) ---------- */
-[data-estilo='cristal'] :is(.panel, .tarjeta, .col, .modal, .panel-filtros, .notif-panel, .btn, .icon-btn) { position: relative; }
+/* .notif-panel no va aquí: ya es position: absolute (se despliega bajo la campana) y eso le basta al canto. */
+[data-estilo='cristal'] :is(.panel, .tarjeta, .col, .modal, .panel-filtros, .btn, .icon-btn) { position: relative; }
 [data-estilo='cristal'] .split > .panel:first-child { position: sticky; }
 [data-estilo='cristal'] .login .formside form { position: relative; }
 [data-estilo='cristal'] :is(.panel, .tarjeta, .col, .modal, .side, .panel-filtros, .notif-panel, .btn, .icon-btn)::after,
