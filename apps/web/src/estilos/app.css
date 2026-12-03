@@ -374,6 +374,7 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 }
 /* Brillo diagonal sutil para dar volumen. */
 .anuncio::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, rgba(255, 255, 255, 0.16), transparent 45%); pointer-events: none; }
+.anuncio.exito { --an-fondo: linear-gradient(135deg, #34c470 0%, #15803d 100%); --an-tinta: #ffffff; --an-sombra: rgba(21, 128, 61, 0.45); }
 .anuncio.advertencia { --an-fondo: linear-gradient(135deg, #ffc23d 0%, #f59e0b 100%); --an-tinta: #2e1b00; --an-sombra: rgba(217, 119, 6, 0.45); }
 .anuncio.urgente { --an-fondo: linear-gradient(135deg, #e53935 0%, #b3261e 100%); --an-tinta: #ffffff; --an-sombra: rgba(179, 38, 30, 0.5); }
 .anuncio-ico { position: relative; flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
@@ -420,6 +421,7 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
   :root:not([data-animaciones='no']) .anuncio.urgente .anuncio-ico svg { animation: anuncio-latido 1.6s ease-in-out infinite; }
   :root:not([data-animaciones='no']) .anuncio.advertencia .anuncio-ico svg { transform-origin: 50% 85%; animation: anuncio-balanceo 4s ease-in-out 0.5s infinite; }
   :root:not([data-animaciones='no']) .anuncio.info .anuncio-ico svg { animation: anuncio-grito 0.9s ease-in-out 0.35s 2; }
+  :root:not([data-animaciones='no']) .anuncio.exito .anuncio-ico svg { animation: anuncio-latido 1.2s ease-in-out 0.35s 2; }
   @keyframes anuncio-pulso { to { box-shadow: 0 0 0 13px rgba(255, 255, 255, 0); } }
   @keyframes anuncio-latido { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } }
   @keyframes anuncio-balanceo { 0%, 20%, 100% { transform: rotate(0); } 5% { transform: rotate(-12deg); } 10% { transform: rotate(10deg); } 15% { transform: rotate(-6deg); } }

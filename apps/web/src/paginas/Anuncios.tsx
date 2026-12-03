@@ -12,10 +12,11 @@ import { useCatalogos } from './tickets/datos';
 const CLAVE = ['anuncios', 'admin'] as const;
 const AYUDA_TIPO: Record<TipoAnuncio, string> = {
   INFO: 'Color del sistema. Cada quien lo puede cerrar.',
+  EXITO: 'Verde. Cada quien lo puede cerrar.',
   ADVERTENCIA: 'Ámbar. Cada quien lo puede cerrar.',
   URGENTE: 'Rojo. No se puede cerrar: se quita cuando lo retiras.',
 };
-const PILL: Record<TipoAnuncio, string> = { INFO: 'proc', ADVERTENCIA: 'pend', URGENTE: 'mal' };
+const PILL: Record<TipoAnuncio, string> = { INFO: 'proc', EXITO: 'on', ADVERTENCIA: 'pend', URGENTE: 'mal' };
 
 export function Anuncios() {
   const qc = useQueryClient();

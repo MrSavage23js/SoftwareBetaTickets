@@ -300,7 +300,7 @@ export interface AnunciosTabla {
   id: Generated<number>;
   titulo: string;
   mensaje: string;
-  tipo: 'INFO' | 'ADVERTENCIA' | 'URGENTE';
+  tipo: 'INFO' | 'EXITO' | 'ADVERTENCIA' | 'URGENTE';
   activo: Generated<number>;
   creado_por_id: number | null;
   creado_at: Generated<Date>;

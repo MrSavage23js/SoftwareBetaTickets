@@ -14,8 +14,8 @@ import { menosMovimiento } from '../lib/movimiento';
 import { Icono, type NombreIcono } from './Icono';
 
 const CLAVE = ['anuncios', 'mios'] as const;
-const ICONO: Record<Anuncio['tipo'], NombreIcono> = { INFO: 'megafono', ADVERTENCIA: 'alert', URGENTE: 'alert' };
-const ETIQUETA: Record<Anuncio['tipo'], string> = { INFO: 'Información', ADVERTENCIA: 'Aviso importante', URGENTE: 'Urgente' };
+const ICONO: Record<Anuncio['tipo'], NombreIcono> = { INFO: 'megafono', EXITO: 'check', ADVERTENCIA: 'alert', URGENTE: 'alert' };
+const ETIQUETA: Record<Anuncio['tipo'], string> = { INFO: 'Información', EXITO: 'Buena noticia', ADVERTENCIA: 'Aviso importante', URGENTE: 'Urgente' };
 const SALIDA_MS = 220;
 
 const sinAnimaciones = () => menosMovimiento() || document.documentElement.dataset.animaciones === 'no';

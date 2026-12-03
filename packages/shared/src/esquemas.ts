@@ -220,10 +220,11 @@ export const esquemaRespuestaGuardada = z.object({
 export type RespuestaGuardadaEntrada = z.input<typeof esquemaRespuestaGuardada>;
 
 // ---------------------------------------------------------------- Anuncios (banner)
-export const TIPOS_ANUNCIO = ['INFO', 'ADVERTENCIA', 'URGENTE'] as const;
+export const TIPOS_ANUNCIO = ['INFO', 'EXITO', 'ADVERTENCIA', 'URGENTE'] as const;
 export type TipoAnuncio = (typeof TIPOS_ANUNCIO)[number];
 export const NOMBRE_TIPO_ANUNCIO: Record<TipoAnuncio, string> = {
   INFO: 'Informativo',
+  EXITO: 'Buena noticia',
   ADVERTENCIA: 'Advertencia',
   URGENTE: 'Urgente',
 };

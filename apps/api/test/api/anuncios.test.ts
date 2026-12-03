@@ -31,6 +31,13 @@ describe('anuncios', () => {
     expect((await u1.get('/anuncios/mios')).body).toEqual([]);
   });
 
+  it('el tipo verde (EXITO) se guarda y se puede cerrar', async () => {
+    const r = await admin.post('/anuncios', { titulo: 'Felicidades', mensaje: 'Cerramos el mes sin pendientes.', tipo: 'EXITO' }).expect(201);
+    const mio = (await u1.get('/anuncios/mios').expect(200)).body[0];
+    expect(mio).toMatchObject({ titulo: 'Felicidades', tipo: 'EXITO', cerrable: true });
+    expect(r.body[0]).toMatchObject({ tipo: 'EXITO' });
+  });
+
   it('por departamento: solo lo ven los de ese departamento', async () => {
     await admin.post('/anuncios', { titulo: 'Solo RH', mensaje: 'Junta a las 5.', tipo: 'INFO', departamentoIds: [f.deptoRH] }).expect(201);
     const lista = await admin.get('/anuncios').expect(200);
