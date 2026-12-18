@@ -1,0 +1,50 @@
+# Apaga el servicio de Render fuera de horario para ahorrar (Render y Neon cobran por uso).
+# Horario: activo de 8:00 a 18:00, hora del centro de México (UTC-6, sin horario de verano).
+#   - 18:00 México = 00:00 UTC → suspender
+#   - 08:00 México = 14:00 UTC → reanudar
+# También se puede ejecutar a mano desde la pestaña Actions (Run workflow).
+# Requiere el secreto RENDER_API_KEY en el repositorio.
+name: Horario del servicio
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # suspender
+    - cron: '0 14 * * *'  # reanudar
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: 'Acción'
+        required: true
+        type: choice
+        options: [reanudar, suspender]
+
+env:
+  SERVICIO: srv-db06576gekts738b8hf0
+
+jobs:
+  cambiar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Suspender o reanudar en Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ACCION="${{ inputs.accion }}"
+          elif [ "${{ github.event.schedule }}" = "0 0 * * *" ]; then
+            ACCION=suspender
+          else
+            ACCION=reanudar
+          fi
+          if [ "$ACCION" = "suspender" ]; then RUTA=suspend; else RUTA=resume; fi
+          echo "Acción: $ACCION"
+          for intento in 1 2 3; do
+            CODIGO=$(curl -s -o respuesta.txt -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $RENDER_API_KEY" \
+              "https://api.render.com/v1/services/$SERVICIO/$RUTA")
+            echo "Render respondió $CODIGO"
+            if [ "$CODIGO" -lt 300 ]; then exit 0; fi
+            cat respuesta.txt; echo
+            sleep 30
+          done
+          exit 1
