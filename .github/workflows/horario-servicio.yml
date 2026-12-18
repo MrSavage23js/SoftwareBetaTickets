@@ -1,15 +1,19 @@
 # Apaga el servicio de Render fuera de horario para ahorrar (Render y Neon cobran por uso).
-# Horario: activo de 8:00 a 18:00, hora del centro de México (UTC-6, sin horario de verano).
-#   - 18:00 México = 00:00 UTC → suspender
-#   - 08:00 México = 14:00 UTC → reanudar
+# Horario, hora del centro de México (UTC-6, sin horario de verano):
+#   - Lunes a viernes: 8:00 a 18:30
+#   - Sábado: 7:30 a 13:00
+#   - Domingo: cerrado
+# Los cron están en UTC (México + 6 h). Cerrar a las 18:30 cae a las 00:30 UTC del día siguiente.
 # También se puede ejecutar a mano desde la pestaña Actions (Run workflow).
 # Requiere el secreto RENDER_API_KEY en el repositorio.
 name: Horario del servicio
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # suspender
-    - cron: '0 14 * * *'  # reanudar
+    - cron: '0 14 * * 1-5'   # reanudar: lun-vie 8:00
+    - cron: '30 0 * * 2-6'   # suspender: lun-vie 18:30 (00:30 UTC de mar-sáb)
+    - cron: '30 13 * * 6'    # reanudar: sábado 7:30
+    - cron: '0 19 * * 6'     # suspender: sábado 13:00
   workflow_dispatch:
     inputs:
       accion:
@@ -31,10 +35,11 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             ACCION="${{ inputs.accion }}"
-          elif [ "${{ github.event.schedule }}" = "0 0 * * *" ]; then
-            ACCION=suspender
           else
-            ACCION=reanudar
+            case "${{ github.event.schedule }}" in
+              '30 0 * * 2-6'|'0 19 * * 6') ACCION=suspender ;;
+              *) ACCION=reanudar ;;
+            esac
           fi
           if [ "$ACCION" = "suspender" ]; then RUTA=suspend; else RUTA=resume; fi
           echo "Acción: $ACCION"
