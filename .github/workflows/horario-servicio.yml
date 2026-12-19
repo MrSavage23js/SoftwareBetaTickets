@@ -1,26 +1,27 @@
 # Apaga el servicio de Render fuera de horario para ahorrar (Render y Neon cobran por uso).
-# Horario, hora del centro de México (UTC-6, sin horario de verano):
+# Horario, hora del centro de México:
 #   - Lunes a viernes: 8:00 a 18:30
 #   - Sábado: 7:30 a 13:00
 #   - Domingo: cerrado
-# Los cron están en UTC (México + 6 h). Cerrar a las 18:30 cae a las 00:30 UTC del día siguiente.
-# También se puede ejecutar a mano desde la pestaña Actions (Run workflow).
+# GitHub retrasa (a veces horas) o se salta las tareas programadas, así que en vez de correr
+# solo a la hora de abrir y cerrar, revisa cada 15 minutos si el servicio está como debe y lo corrige.
+# A mano (pestaña Actions → Run workflow) se puede reanudar o suspender, pero la siguiente revisión
+# vuelve a aplicar el horario. Para dejarlo abierto fuera de horario: Disable workflow, y después Enable.
 # Requiere el secreto RENDER_API_KEY en el repositorio.
 name: Horario del servicio
 
 on:
   schedule:
-    - cron: '0 14 * * 1-5'   # reanudar: lun-vie 8:00
-    - cron: '30 0 * * 2-6'   # suspender: lun-vie 18:30 (00:30 UTC de mar-sáb)
-    - cron: '30 13 * * 6'    # reanudar: sábado 7:30
-    - cron: '0 19 * * 6'     # suspender: sábado 13:00
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       accion:
         description: 'Acción'
         required: true
         type: choice
-        options: [reanudar, suspender]
+        options: [horario, reanudar, suspender]
+
+concurrency: horario-servicio
 
 env:
   SERVICIO: srv-db06576gekts738b8hf0
@@ -29,20 +30,30 @@ jobs:
   cambiar:
     runs-on: ubuntu-latest
     steps:
-      - name: Suspender o reanudar en Render
+      - name: Aplicar el horario en Render
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            ACCION="${{ inputs.accion }}"
-          else
-            case "${{ github.event.schedule }}" in
-              '30 0 * * 2-6'|'0 19 * * 6') ACCION=suspender ;;
-              *) ACCION=reanudar ;;
-            esac
+          ACCION="${{ inputs.accion }}"
+          if [ -z "$ACCION" ] || [ "$ACCION" = "horario" ]; then
+            DIA=$(TZ=America/Mexico_City date +%u)      # 1 = lunes … 7 = domingo
+            MIN=$((10#$(TZ=America/Mexico_City date +%H) * 60 + 10#$(TZ=America/Mexico_City date +%M)))
+            ACCION=suspender
+            if [ "$DIA" -le 5 ] && [ "$MIN" -ge 480 ] && [ "$MIN" -lt 1110 ]; then ACCION=reanudar; fi  # 8:00–18:30
+            if [ "$DIA" -eq 6 ] && [ "$MIN" -ge 450 ] && [ "$MIN" -lt 780 ]; then ACCION=reanudar; fi   # 7:30–13:00
           fi
+          echo "Hora México: $(TZ=America/Mexico_City date '+%a %H:%M') → debe: $ACCION"
+
+          ESTADO=$(curl -s -H "Authorization: Bearer $RENDER_API_KEY" \
+            "https://api.render.com/v1/services/$SERVICIO" | jq -r '.suspended')
+          echo "Estado actual en Render: $ESTADO"
+          if [ "$ESTADO" != "suspended" ] && [ "$ESTADO" != "not_suspended" ]; then
+            echo "No se pudo leer el estado del servicio"; exit 1
+          fi
+          if [ "$ACCION" = "suspender" ] && [ "$ESTADO" = "suspended" ]; then echo "Ya está suspendido"; exit 0; fi
+          if [ "$ACCION" = "reanudar" ] && [ "$ESTADO" = "not_suspended" ]; then echo "Ya está activo"; exit 0; fi
+
           if [ "$ACCION" = "suspender" ]; then RUTA=suspend; else RUTA=resume; fi
-          echo "Acción: $ACCION"
           for intento in 1 2 3; do
             CODIGO=$(curl -s -o respuesta.txt -w '%{http_code}' -X POST \
               -H "Authorization: Bearer $RENDER_API_KEY" \
